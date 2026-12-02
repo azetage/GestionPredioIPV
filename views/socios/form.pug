@@ -1,0 +1,15 @@
+extends ../layout
+include _campos
+
+block contenido
+  h1.h3= titulo
+  if accion === '/socios'
+    p El titular se guarda primero. Después podés cargar de cero a cuatro familiares.
+  if error
+    p.alert.alert-danger(role="alert")= error
+  form.card.card-body.formulario(method="post" action=accion)
+    input(type="hidden" name="_csrf" value=csrfRecibos)
+    +camposPersona(campos,d,editando)
+    .acciones.mt-4
+      button.btn.btn-primary(type="submit") Guardar
+      a(href="/socios") Volver al listado

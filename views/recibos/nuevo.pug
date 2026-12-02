@@ -1,0 +1,43 @@
+extends ../layout
+
+block contenido
+  h1.h3 Cobrar cuota social
+  p.text-muted El pago y su recibo se registran juntos. Completá un período por operación.
+  if error
+    .alert.alert-danger(role="alert")= error
+  form.card.card-body(method="post" action="/recibos")
+    input(type="hidden" name="_csrf" value=csrfRecibos)
+    .row.g-3
+      .col-12
+        label.form-label(for="socio") Socio titular
+        select#socio.form-select(name="DNI_SOCIO" required)
+          option(value="") Seleccioná un socio
+          each s in socios
+            option(value=s.DNI selected=(String(datos.DNI_SOCIO || '') === String(s.DNI)))= s.APE_NOM + ' · DNI ' + s.DNI
+      .col-md-4
+        label.form-label(for="periodo") Mes de la cuota
+        input#periodo.form-control(type="month" name="PERIODO" value=datos.PERIODO required)
+      .col-md-4
+        label.form-label(for="fecha") Fecha del pago
+        input#fecha.form-control(type="date" name="FECHA_PAGO" value=datos.FECHA_PAGO max=hoy required)
+      .col-md-4
+        label.form-label(for="importe") Importe en pesos
+        input#importe.form-control(type="text" name="IMPORTE" value=datos.IMPORTE inputmode="decimal" placeholder="Ej.: 12500,50" required)
+        .form-text Sin separadores de miles.
+      .col-md-6
+        label.form-label(for="medio") Medio de pago
+        select#medio.form-select(name="MEDIO_PAGO" required)
+          option(value="") Seleccioná una opción
+          each m in medios
+            option(value=m selected=(datos.MEDIO_PAGO === m))= m
+      .col-md-6
+        label.form-label(for="comprobante") Referencia del pago (opcional)
+        input#comprobante.form-control(name="NRO_COMPROBANTE" maxlength="100" value=datos.NRO_COMPROBANTE placeholder="Ej.: número de transferencia")
+      .col-12
+        label.form-label(for="obs") Observaciones (se imprimen en el recibo)
+        textarea#obs.form-control(name="OBSERVACIONES" rows="2" maxlength="500")= datos.OBSERVACIONES || ''
+    .mt-4.d-flex.gap-2
+      button.btn.btn-primary(type="submit" disabled=(!socios.length)) Registrar pago y emitir recibo
+      a.btn.btn-outline-secondary(href="/recibos") Cancelar
+    if !socios.length
+      p.mt-2 No hay socios para cobrar. Registrá primero al titular.

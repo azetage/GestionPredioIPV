@@ -1,0 +1,15 @@
+extends layout
+
+block contenido
+  .card.card-body.acceso.p-4
+    p.small.text-uppercase.text-muted Administración del predio
+    h1.h3 Ingreso a caja
+    if error
+      p.alert.alert-danger(role="alert")= error
+    form(method="post" action="/login")
+      input(type="hidden" name="_csrf" value=csrfRecibos)
+      label.form-label(for="login") Usuario
+      input#login.form-control.mb-3(name="login" autocomplete="username" maxlength="64" required)
+      label.form-label(for="clave") Contraseña
+      input#clave.form-control.mb-3(type="password" name="clave" autocomplete="current-password" maxlength="256" required)
+      button.btn.btn-primary(type="submit") Ingresar

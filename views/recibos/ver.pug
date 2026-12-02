@@ -1,0 +1,76 @@
+extends ../layout
+
+block estilos
+  style.
+    .comprobante { background:#fff; color:#172536; max-width:48rem; margin:0 auto; padding:2rem; border:1px solid #ccd4dc; }
+    .encabezado-recibo { border-bottom:2px solid #233b58; margin-bottom:1.5rem; padding-bottom:1rem; }
+    .importe-recibo { border-top:1px solid #9ca9b6; padding-top:1rem; font-size:1.4rem; }
+    .firma-recibo { margin:4rem 0 0 auto; width:14rem; text-align:center; border-top:1px solid; }
+    .notas-recibo { overflow-wrap:anywhere; white-space:pre-wrap; }
+    @media print {
+      body { background:white !important; display:block !important; }
+      nav, footer, .sin-imprimir { display:none !important; }
+      main, main > .container { padding:0 !important; margin:0 !important; max-width:none !important; }
+      .comprobante { border:0; padding:0; box-shadow:none; break-inside:avoid; }
+      @page { margin:18mm; }
+    }
+block contenido
+  .sin-imprimir.d-flex.flex-wrap.gap-2.mb-3
+    a.btn.btn-outline-secondary(href="/recibos") Volver al listado
+    button#imprimirRecibo.btn.btn-primary(type="button") Imprimir / Guardar PDF
+    if r.ESTADO === 'EMITIDO' && !r.FECHA_ENTREGA
+      form(method="post" action='/recibos/'+r.ID_RECIBO+'/entregar')
+        input(type="hidden" name="_csrf" value=csrfRecibos)
+        button.btn.btn-outline-success(type="submit") Confirmar que se entregó
+  article.comprobante
+    header.encabezado-recibo
+      p.mb-1 Instituto Provincial de la Vivienda · Catamarca
+      h1.h3 Predio IPV | Recibo de cuota
+      strong= 'N.º ' + r.NRO_RECIBO
+      p.mb-0= 'Emitido: ' + fechaHora.format(new Date(r.FECHA_EMISION))
+    if r.ESTADO === 'ANULADO'
+      p.alert.alert-danger
+        strong ANULADO · Sin efecto
+        br
+        = fechaHora.format(new Date(r.FECHA_ANULACION)) + ' · ' + r.MOTIVO_ANULACION
+    dl.row
+      dt.col-sm-4 Recibimos de
+      dd.col-sm-8= r.NOMBRE_SOCIO + ' · DNI ' + r.DNI_SOCIO
+      dt.col-sm-4 Fecha de pago
+      dd.col-sm-8= r.FECHA_PAGO.split('-').reverse().join('/')
+      dt.col-sm-4 Período abonado
+      dd.col-sm-8= r.PERIODO.split('-').reverse().join('/')
+      dt.col-sm-4 Concepto
+      dd.col-sm-8= r.CONCEPTO
+      dt.col-sm-4 Medio de pago
+      dd.col-sm-8= r.MEDIO_PAGO
+      if r.NRO_COMPROBANTE
+        dt.col-sm-4 Referencia del pago
+        dd.col-sm-8.notas-recibo= r.NRO_COMPROBANTE
+      if r.OBSERVACIONES
+        dt.col-sm-4 Observaciones
+        dd.col-sm-8.notas-recibo= r.OBSERVACIONES
+    p.importe-recibo
+      strong= 'Total: ' + moneda.format(r.IMPORTE)
+    p= 'Emitido por: ' + r.EMITIDO_POR
+    p.firma-recibo Firma y aclaración
+  .sin-imprimir.mt-4
+    if r.FECHA_ENTREGA
+      p= 'Entrega registrada el ' + fechaHora.format(new Date(r.FECHA_ENTREGA)) + ' por ' + r.ENTREGADO_POR + '.'
+    else if r.ESTADO === 'EMITIDO'
+      p.text-muted Imprimir no marca el recibo como entregado. Confirmá la entrega cuando el socio lo reciba.
+    if r.ESTADO === 'EMITIDO'
+      details
+        summary.text-danger Anular este recibo
+        form.card.card-body.mt-2(method="post" action='/recibos/'+r.ID_RECIBO+'/anular')
+          p La anulación conserva el número y quita el ingreso del saldo de caja.
+          label.form-label(for="motivo") Motivo obligatorio
+          input(type="hidden" name="_csrf" value=csrfRecibos)
+          input#motivo.form-control(name="motivo" required maxlength="250")
+          button.btn.btn-outline-danger.mt-3.align-self-start(type="submit") Confirmar anulación
+    else
+      small= 'Anulado por: ' + r.ANULADO_POR
+
+block scripts
+  script.
+    document.getElementById('imprimirRecibo').addEventListener('click', () => window.print());

@@ -1,0 +1,46 @@
+extends ../layout
+
+block contenido
+  .d-flex.justify-content-between.align-items-center.mb-3
+    h1.h3.mb-0 Recibos de cuotas
+    a.btn.btn-primary(href="/recibos/nuevo") Cobrar cuota
+  form.row.g-2.mb-4(method="get" action="/recibos")
+    .col-sm-4
+      label.form-label(for="dni") DNI del socio
+      input#dni.form-control(name="dni" value=dni inputmode="numeric")
+    .col-sm-3
+      label.form-label(for="periodo") Período
+      input#periodo.form-control(type="month" name="periodo" value=periodo)
+    .col-auto.align-self-end
+      button.btn.btn-outline-primary(type="submit") Buscar
+      a.btn.btn-link(href="/recibos") Limpiar
+  if recibos.length
+    .table-responsive
+      table.table.table-hover.bg-white
+        thead
+          tr
+            th Recibo
+            th Socio
+            th Período
+            th Pago
+            th.text-end Importe
+            th Estado
+            th Entrega
+        tbody
+          each r in recibos
+            tr
+              td
+                a(href='/recibos/'+r.ID_RECIBO)= r.NRO_RECIBO
+              td= r.NOMBRE_SOCIO
+              td= r.PERIODO
+              td= r.FECHA_PAGO
+              td.text-end= moneda.format(r.IMPORTE)
+              td= r.ESTADO
+              td= r.FECHA_ENTREGA ? 'Entregado' : (r.ESTADO === 'ANULADO' ? '—' : 'Pendiente')
+  else
+    p.alert.alert-info No se encontraron recibos.
+  nav.d-flex.gap-3(aria-label="Páginas de recibos")
+    if anterior
+      a(href=anterior) Anterior
+    if siguiente
+      a(href=siguiente) Siguiente

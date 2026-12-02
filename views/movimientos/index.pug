@@ -1,0 +1,61 @@
+extends ../layout
+
+block contenido
+  .acciones.mb-3
+    h1.h3.me-auto.mb-0 Movimientos de caja
+    a.btn.btn-outline-primary(href="/movimientos/nuevo") Registrar movimiento
+    a.btn.btn-primary(href="/recibos/nuevo") Cobrar cuota
+  .metricas.mb-4
+    div Ingresos del filtro
+      strong.text-success= ing
+    div Egresos del filtro
+      strong.text-danger= eg
+    div Saldo del filtro
+      strong= saldo
+  form.row.g-2.mb-3(method="get" action="/movimientos")
+    .col-md-4
+      label.form-label(for="buscar") Concepto, categoría o referencia
+      input#buscar.form-control(name="buscar" value=q)
+    .col-md-2
+      label.form-label(for="tipo") Tipo
+      select#tipo.form-select(name="tipo")
+        option(value="") Todos
+        each t in ['INGRESO','EGRESO']
+          option(value=t selected=(tipo===t))= t
+    each item in [['desde','Desde',desde],['hasta','Hasta',hasta]]
+      .col-md-2
+        label.form-label(for=item[0])= item[1]
+        input.form-control(id=item[0] type="date" name=item[0] value=item[2])
+    .col-md-2.align-self-end
+      button.btn.btn-outline-secondary Filtrar
+      a.btn.btn-link(href="/movimientos") Limpiar
+  if lista.length
+    .table-responsive
+      table.table.lista
+        thead
+          tr
+            each c in ['Fecha','Concepto','Tipo','Socio','Importe','Acciones']
+              th= c
+        tbody
+          each m in lista
+            tr
+              td= m.FECHA
+              td
+                strong= m.CONCEPTO
+                small.d-block.text-muted= m.CATEGORIA
+              td= m.TIPO
+              td= m.socio ? m.socio.APE_NOM : 'General'
+              td.text-nowrap= new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(m.MONTO)
+              td
+                if m.recibo
+                  a(href='/recibos/'+m.recibo.ID_RECIBO) Ver recibo
+                else
+                  .acciones
+                    a(href='/movimientos/'+m.ID_MOVIMIENTO+'/editar') Editar
+                    details
+                      summary Dar de baja
+                      form(method="post" action='/movimientos/'+m.ID_MOVIMIENTO+'/eliminar')
+                        input(type="hidden" name="_csrf" value=csrfRecibos)
+                        button.btn.btn-sm.btn-outline-danger Confirmar baja
+  else
+    p.alert.alert-info No hay movimientos activos para estos filtros.

@@ -1,0 +1,31 @@
+extends ../layout
+include _campos
+
+block contenido
+  h1.h3 Grupo familiar
+  p= s.APE_NOM + ' · DNI ' + s.DNI + ' · ' + lista.length + ' de 4 integrantes'
+  a.btn.btn-outline-secondary.mb-3(href='/socios/'+s.DNI) Finalizar y volver al titular
+  if error
+    p.alert.alert-danger(role="alert")= error
+  if lista.length
+    ul.list-group.mb-3
+      each f in lista
+        li.list-group-item
+          strong= f.APE_NOM
+          span= ' · '+f.PARENTESCO+' · DNI '+f.DNI_FAM
+          .acciones.mt-1
+            a(href='/socios/'+s.DNI+'/familiares/'+f.DNI_FAM+'/editar') Editar
+            details
+              summary Dar de baja
+              form(method="post" action='/socios/'+s.DNI+'/familiares/'+f.DNI_FAM+'/eliminar')
+                input(type="hidden" name="_csrf" value=csrfRecibos)
+                button.btn.btn-outline-danger.btn-sm Confirmar baja del integrante
+  else
+    p No hay familiares registrados. Este paso es opcional.
+  if lista.length < 4
+    form.card.card-body.formulario(method="post" action='/socios/'+s.DNI+'/familiares')
+      h2.h5 Agregar integrante
+      input(type="hidden" name="_csrf" value=csrfRecibos)
+      +camposPersona(campos,d,false)
+      .mt-3
+        button.btn.btn-primary Agregar familiar

@@ -1,0 +1,49 @@
+extends ../layout
+
+block contenido
+  h1.h3= titulo
+  p Para una cuota social, usá #[a(href="/recibos/nuevo") Cobrar cuota]: se registrará el ingreso y su recibo en un solo paso.
+  if error
+    p.alert.alert-danger(role="alert")= error
+  form.card.card-body.formulario(method="post" action=a)
+    input(type="hidden" name="_csrf" value=csrfRecibos)
+    .row.g-3
+      .col-md-4
+        label.form-label(for="TIPO") Tipo
+        select#TIPO.form-select(name="TIPO" required)
+          option(value="") Seleccioná
+          each t in ['INGRESO','EGRESO']
+            option(value=t selected=(t===d.TIPO))= t
+      .col-md-4
+        label.form-label(for="FECHA") Fecha
+        input#FECHA.form-control(type="date" name="FECHA" value=d.FECHA required)
+      .col-md-4
+        label.form-label(for="MONTO") Importe (ARS)
+        input#MONTO.form-control(name="MONTO" inputmode="decimal" value=d.MONTO placeholder="Ej.: 15000,50" required)
+      .col-md-6
+        label.form-label(for="CATEGORIA") Categoría
+        input#CATEGORIA.form-control(name="CATEGORIA" maxlength="100" value=d.CATEGORIA placeholder="Ej.: Mantenimiento" required)
+      .col-md-6
+        label.form-label(for="DNI_SOCIO") Socio relacionado
+        select#DNI_SOCIO.form-select(name="DNI_SOCIO")
+          option(value="") General, sin socio
+          each s in socios
+            option(value=s.DNI selected=(String(s.DNI)===String(d.DNI_SOCIO)))= s.APE_NOM+' · '+s.DNI
+      .col-12
+        label.form-label(for="CONCEPTO") Concepto
+        input#CONCEPTO.form-control(name="CONCEPTO" maxlength="250" value=d.CONCEPTO required)
+      .col-md-5
+        label.form-label(for="MEDIO_PAGO") Medio de pago
+        select#MEDIO_PAGO.form-select(name="MEDIO_PAGO")
+          option(value="") Sin especificar
+          each t in medios
+            option(value=t selected=(t===d.MEDIO_PAGO))= t
+      .col-md-7
+        label.form-label(for="ref") Comprobante externo
+        input#ref.form-control(name="NRO_COMPROBANTE" maxlength="100" value=d.NRO_COMPROBANTE)
+      .col-12
+        label.form-label(for="obs") Observaciones
+        textarea#obs.form-control(name="OBSERVACIONES" maxlength="500")= d.OBSERVACIONES || ''
+    .acciones.mt-3
+      button.btn.btn-primary Guardar movimiento
+      a(href="/movimientos") Cancelar

@@ -1,0 +1,7 @@
+mixin camposPersona(campos,d,editando)
+  .row.g-3
+    each c in campos
+      - const [k,etiqueta,tipo,largo] = c
+      .col-md-6
+        label.form-label(for=k)= etiqueta
+        input.form-control(id=k name=k type=tipo value=d[k] maxlength=largo required=!(k==='DOMICILIO' && campos[0][0]==='DNI_FAM') readonly=(editando && (k==='DNI'||k==='DNI_FAM')))

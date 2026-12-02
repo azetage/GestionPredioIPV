@@ -1,0 +1,33 @@
+extends ../layout
+
+block contenido
+  .acciones.mb-3
+    h1.h3.me-auto.mb-0 Socios activos
+    a.btn.btn-primary(href="/socios/nuevo") Registrar socio
+  form.acciones.mb-3(method="get" action="/socios")
+    input.form-control.w-auto(type="search" aria-label="Buscar socio" placeholder="Nombre o DNI completo" name="buscar" value=q)
+    button.btn.btn-outline-secondary Buscar
+    if q
+      a(href="/socios") Limpiar
+  if socios.length
+    .table-responsive
+      table.table.lista
+        thead
+          tr
+            th Titular
+            th DNI
+            th Situación
+            th Acciones
+        tbody
+          each s in socios
+            tr
+              td
+                a(href='/socios/'+s.DNI)= s.APE_NOM
+              td= s.DNI
+              td= s.SITUACION
+              td.acciones
+                a(href='/socios/'+s.DNI+'/familiares') Familiares
+                a(href='/recibos/nuevo?dni='+s.DNI) Cobrar cuota
+                a(href='/socios/'+s.DNI+'/editar') Editar
+  else
+    p.alert.alert-info No hay socios activos que coincidan. Podés registrar un titular sin cargar familiares.

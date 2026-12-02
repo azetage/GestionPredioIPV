@@ -1,0 +1,19 @@
+extends ../layout
+
+block contenido
+  h1.h3= s.APE_NOM
+  .acciones.mb-3
+    a.btn.btn-primary(href='/recibos/nuevo?dni='+s.DNI) Cobrar cuota
+    a.btn.btn-outline-secondary(href='/recibos?dni='+s.DNI) Ver recibos
+    a(href='/socios/'+s.DNI+'/editar') Editar titular
+    a(href='/socios/'+s.DNI+'/familiares')= 'Grupo familiar ('+lista.length+'/4)'
+  dl.card.card-body.formulario
+    each c in campos
+      dt= c[1]
+      dd= s[c[0]]
+  details
+    summary Dar de baja al socio
+    p Se conserva el historial. El socio ya no aparece para cobrar nuevas cuotas.
+    form(method="post" action='/socios/'+s.DNI+'/eliminar')
+      input(type="hidden" name="_csrf" value=csrfRecibos)
+      button.btn.btn-outline-danger Confirmar baja

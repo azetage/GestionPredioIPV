@@ -1,0 +1,26 @@
+doctype html
+html(lang="es-AR")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title= (titulo || 'Inicio') + ' · Predio IPV'
+    link(rel="stylesheet" href="/bootstrap/bootstrap.min.css")
+    link(rel="stylesheet" href="/estilos/predio.css")
+    block estilos
+  body
+    nav.cabecera.sin-imprimir(aria-label="Principal")
+      .container.barra
+        a.marca(href="/") Predio IPV
+        if usuario
+          .enlaces
+            a(href="/socios") Socios
+            a(href="/movimientos") Caja
+            a(href="/recibos") Recibos
+            a.cobrar(href="/recibos/nuevo") Cobrar cuota
+            form(method="post" action="/salir")
+              input(type="hidden" name="_csrf" value=csrfRecibos)
+              button.salir(type="submit") Salir
+    main.container.py-4
+      block contenido
+    footer.container.py-3.text-muted.small.sin-imprimir Administración del predio · Catamarca
+    block scripts
