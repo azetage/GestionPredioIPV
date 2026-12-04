@@ -3,7 +3,7 @@ import { once } from 'node:events';
 
 let db;
 const host = process.env.HOST || '127.0.0.1';
-const textoPuerto = process.env.PORT || '3008';
+const textoPuerto = process.env.PORT || '80';
 const port = Number(textoPuerto);
 
 async function iniciar() {

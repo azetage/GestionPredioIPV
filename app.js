@@ -26,6 +26,7 @@ export function crearApp(){
  const store=new AlmacenSesiones();app.locals.almacen=store;
  app.use(session({name:'predio.sid',secret,store,resave:false,saveUninitialized:false,
    cookie:{httpOnly:true,sameSite:'lax',secure:prod,maxAge:3600000}}));
+ app.use(express.static('public'));
  app.use((req,res,next)=>{
    res.set({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin'});
    res.locals.usuario=req.session.usuario;req.session.csrfRecibos??=randomBytes(32).toString('hex');
