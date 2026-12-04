@@ -55,6 +55,38 @@ export function crearServicio({ db, Socios, Movimiento, Recibo }) {
     }
   }
 
+  // Se llama dentro de la misma transacción que crea o bloquea el movimiento.
+  async function reciboDeMovimiento(mov, usuario, transaction, nombrePagador) {
+    if (mov.TIPO !== 'INGRESO' || !mov.ESTADO) throw new ErrorRecibo(422, 'Solo se emiten recibos de ingresos activos.');
+    const previo = await Recibo.findOne({where:{ID_MOVIMIENTO:mov.ID_MOVIMIENTO}, transaction});
+    if (previo) return previo;
+    const socio = mov.DNI_SOCIO ? await Socios.findByPk(mov.DNI_SOCIO, {transaction}) : null;
+    if (mov.DNI_SOCIO && !socio) throw new ErrorRecibo(422, 'No se encontró el socio asociado.');
+    const nombre = socio?.APE_NOM || campo(nombrePagador);
+    if (!nombre || nombre.length > 150) throw new ErrorRecibo(422, 'Ingresá el nombre de quien realiza el pago (máximo 150 caracteres).');
+    return Recibo.create({ID_MOVIMIENTO:mov.ID_MOVIMIENTO, DNI_SOCIO:mov.DNI_SOCIO || null,
+      NOMBRE_SOCIO:nombre, PERIODO:null,
+      FECHA_PAGO:mov.FECHA, FECHA_EMISION:new Date(), IMPORTE:mov.MONTO,
+      MEDIO_PAGO:mov.MEDIO_PAGO || 'Sin especificar', CONCEPTO:mov.CONCEPTO,
+      NRO_COMPROBANTE:mov.NRO_COMPROBANTE || null, OBSERVACIONES:mov.OBSERVACIONES || null,
+      EMITIDO_POR:usuario, ESTADO:'EMITIDO'}, {transaction});
+  }
+  async function emitirIngresoExistente(id, usuario, nombrePagador) {
+    try {
+      return await db.transaction(async transaction => {
+        const mov = await Movimiento.findOne({where:{ID_MOVIMIENTO:id,ESTADO:true},transaction});
+        if (!mov) throw new ErrorRecibo(404, 'Movimiento no encontrado.');
+        return reciboDeMovimiento(mov, usuario, transaction, nombrePagador);
+      });
+    } catch (e) {
+      if (e.name === 'SequelizeUniqueConstraintError') {
+        const r = await Recibo.findOne({where:{ID_MOVIMIENTO:id}});
+        if (r) return r;
+      }
+      throw e;
+    }
+  }
+
   async function anular(id, motivo, usuario) {
     motivo = campo(motivo);
     if (!motivo || motivo.length > 250) rechazar('Indicá un motivo de anulación de hasta 250 caracteres.');
@@ -73,5 +105,5 @@ export function crearServicio({ db, Socios, Movimiento, Recibo }) {
       {where:{ID_RECIBO:id, ESTADO:'EMITIDO', FECHA_ENTREGA:null}});
     if (!n) throw new ErrorRecibo(409, 'El recibo no está disponible para entrega o ya fue entregado.');
   }
-  return { emitir, anular, entregar };
+  return { emitir, anular, entregar, reciboDeMovimiento, emitirIngresoExistente };
 }

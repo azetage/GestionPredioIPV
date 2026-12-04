@@ -51,6 +51,15 @@ block contenido
                   a(href='/recibos/'+m.recibo.ID_RECIBO) Ver recibo
                 else
                   .acciones
+                    if m.TIPO === 'INGRESO'
+                      details
+                        summary Generar recibo
+                        form(method='post' action='/movimientos/'+m.ID_MOVIMIENTO+'/recibo')
+                          input(type='hidden' name='_csrf' value=csrfRecibos)
+                          if !m.DNI_SOCIO
+                            label(for='pagador-'+m.ID_MOVIMIENTO) Nombre de quien paga
+                            input.form-control(id='pagador-'+m.ID_MOVIMIENTO name='NOMBRE_PAGADOR' maxlength='150' required)
+                          button.btn.btn-sm.btn-outline-primary(type='submit') Emitir recibo
                     a(href='/movimientos/'+m.ID_MOVIMIENTO+'/editar') Editar
                     details
                       summary Dar de baja

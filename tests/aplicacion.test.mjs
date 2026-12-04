@@ -57,6 +57,24 @@ test('flujo HTTP completo contra SQLite descartable', async t=>{
   assert.match(await visita('/movimientos?tipo=EGRESO'),/850,00/);
   await visita('/movimientos/'+eg.ID_MOVIMIENTO+'/eliminar',{_csrf:'no'},403);
   await visita('/movimientos/'+eg.ID_MOVIMIENTO+'/eliminar',{},303);
+  // Ingresos generales y de socios producen un solo comprobante y no duplican caja.
+  const ingreso={FECHA:'2025-01-15',TIPO:'INGRESO',MONTO:'1500',CONCEPTO:'Alquiler',CATEGORIA:'ALQUILER'};
+  await visita('/movimientos',ingreso,422);
+  await visita('/movimientos',{...ingreso,NOMBRE_PAGADOR:'María Ejemplo'},303);
+  const general=await Recibo.findOne({where:{NOMBRE_SOCIO:'María Ejemplo'}});
+  assert.ok(general);assert.equal(general.PERIODO,null);assert.equal(general.DNI_SOCIO,null);
+  assert.match(await visita('/recibos/'+general.ID_RECIBO),/María Ejemplo/);
+  await visita('/movimientos',{...ingreso,DNI_SOCIO:socio.DNI},303);
+  const asociado=await Recibo.findOne({where:{DNI_SOCIO:socio.DNI,PERIODO:null}});
+  assert.ok(asociado);assert.equal(asociado.NOMBRE_SOCIO,socio.APE_NOM);
+  const anterior=await Movimiento.create({...ingreso,MONTO:'100',ESTADO:true,USUARIO:'prueba'});
+  await visita('/movimientos/'+anterior.ID_MOVIMIENTO+'/recibo',{NOMBRE_PAGADOR:'Persona anterior'},303);
+  await visita('/movimientos/'+anterior.ID_MOVIMIENTO+'/recibo',{NOMBRE_PAGADOR:'Otra persona'},303);
+  assert.equal(await Recibo.count({where:{ID_MOVIMIENTO:anterior.ID_MOVIMIENTO}}),1);
+  assert.equal((await Recibo.findOne({where:{ID_MOVIMIENTO:anterior.ID_MOVIMIENTO}})).NOMBRE_SOCIO,'Persona anterior');
+  await visita('/movimientos/'+general.ID_MOVIMIENTO+'/editar',null,409);
+  await visita('/recibos/'+general.ID_RECIBO+'/anular',{motivo:'Error'},303);
+  assert.equal((await Movimiento.findByPk(general.ID_MOVIMIENTO)).ESTADO,false);
   await visita('/socios/'+socio.DNI+'/eliminar',{},303);assert.equal((await Socios.findByPk(socio.DNI)).ESTADO,false);
   await visita('/recibos',{...pago,PERIODO:'2025-02'},404);await visita(link);
   await visita('/salir',{},303);await visita('/movimientos',null,303);

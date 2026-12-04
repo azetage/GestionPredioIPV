@@ -7,9 +7,9 @@ const Recibo = db.define('Recibo', {
   // Representación pública del ID: no hay un segundo contador que sincronizar.
   NRO_RECIBO: { type: T.VIRTUAL, get() { return String(this.ID_RECIBO).padStart(8, '0'); } },
   ID_MOVIMIENTO: obligatorio(T.INTEGER),
-  DNI_SOCIO: obligatorio(T.BIGINT),
+  DNI_SOCIO: { type: T.BIGINT, allowNull: true },
   NOMBRE_SOCIO: obligatorio(T.STRING(150)),
-  PERIODO: obligatorio(T.STRING(7)),
+  PERIODO: { type: T.STRING(7), allowNull: true },
   FECHA_PAGO: obligatorio(T.DATEONLY),
   FECHA_EMISION: obligatorio(T.DATE),
   IMPORTE: obligatorio(T.DECIMAL(18, 2)),

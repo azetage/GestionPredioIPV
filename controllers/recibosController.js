@@ -36,7 +36,7 @@ export async function listar(req, res) {
   const tam = 30;
   const {count,rows} = await Recibo.findAndCountAll({where, order:[['ID_RECIBO','DESC']], offset:(pag-1)*tam, limit:tam});
   const url = n => base + '?' + new URLSearchParams({dni, periodo, pag:String(n)});
-  return res.render('recibos/index',{titulo:'Recibos de cuotas',recibos:rows,dni,periodo,moneda,
+  return res.render('recibos/index',{titulo:'Recibos de ingresos',recibos:rows,dni,periodo,moneda,
     anterior:pag>1 ? url(pag-1) : null, siguiente:pag*tam<count ? url(pag+1) : null});
 }
 export async function ver(req,res) {

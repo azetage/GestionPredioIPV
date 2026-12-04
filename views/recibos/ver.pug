@@ -25,7 +25,7 @@ block contenido
   article.comprobante
     header.encabezado-recibo
       p.mb-1 Instituto Provincial de la Vivienda · Catamarca
-      h1.h3 Predio IPV | Recibo de cuota
+      h1.h3= r.PERIODO ? 'Predio IPV | Recibo de cuota' : 'Predio IPV | Recibo de ingreso'
       strong= 'N.º ' + r.NRO_RECIBO
       p.mb-0= 'Emitido: ' + fechaHora.format(new Date(r.FECHA_EMISION))
     if r.ESTADO === 'ANULADO'
@@ -35,11 +35,12 @@ block contenido
         = fechaHora.format(new Date(r.FECHA_ANULACION)) + ' · ' + r.MOTIVO_ANULACION
     dl.row
       dt.col-sm-4 Recibimos de
-      dd.col-sm-8= r.NOMBRE_SOCIO + ' · DNI ' + r.DNI_SOCIO
+      dd.col-sm-8= r.NOMBRE_SOCIO + (r.DNI_SOCIO ? ' · DNI ' + r.DNI_SOCIO : '')
       dt.col-sm-4 Fecha de pago
       dd.col-sm-8= r.FECHA_PAGO.split('-').reverse().join('/')
-      dt.col-sm-4 Período abonado
-      dd.col-sm-8= r.PERIODO.split('-').reverse().join('/')
+      if r.PERIODO
+        dt.col-sm-4 Período abonado
+        dd.col-sm-8= r.PERIODO.split('-').reverse().join('/')
       dt.col-sm-4 Concepto
       dd.col-sm-8= r.CONCEPTO
       dt.col-sm-4 Medio de pago
@@ -58,7 +59,7 @@ block contenido
     if r.FECHA_ENTREGA
       p= 'Entrega registrada el ' + fechaHora.format(new Date(r.FECHA_ENTREGA)) + ' por ' + r.ENTREGADO_POR + '.'
     else if r.ESTADO === 'EMITIDO'
-      p.text-muted Imprimir no marca el recibo como entregado. Confirmá la entrega cuando el socio lo reciba.
+      p.text-muted Imprimir no marca el recibo como entregado. Confirmá la entrega cuando la persona lo reciba.
     if r.ESTADO === 'EMITIDO'
       details
         summary.text-danger Anular este recibo

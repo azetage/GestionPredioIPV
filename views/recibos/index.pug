@@ -2,7 +2,7 @@ extends ../layout
 
 block contenido
   .d-flex.justify-content-between.align-items-center.mb-3
-    h1.h3.mb-0 Recibos de cuotas
+    h1.h3.mb-0 Recibos de ingresos
     a.btn.btn-primary(href="/recibos/nuevo") Cobrar cuota
   form.row.g-2.mb-4(method="get" action="/recibos")
     .col-sm-4
@@ -32,7 +32,7 @@ block contenido
               td
                 a(href='/recibos/'+r.ID_RECIBO)= r.NRO_RECIBO
               td= r.NOMBRE_SOCIO
-              td= r.PERIODO
+              td= r.PERIODO || '—'
               td= r.FECHA_PAGO
               td.text-end= moneda.format(r.IMPORTE)
               td= r.ESTADO

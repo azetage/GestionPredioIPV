@@ -3,6 +3,7 @@ extends ../layout
 block contenido
   h1.h3= titulo
   p Para una cuota social, usá #[a(href="/recibos/nuevo") Cobrar cuota]: se registrará el ingreso y su recibo en un solo paso.
+  p Cada ingreso nuevo genera un recibo. Si no elegís socio, escribí el nombre de quien realiza el pago.
   if error
     p.alert.alert-danger(role="alert")= error
   form.card.card-body.formulario(method="post" action=a)
@@ -29,6 +30,9 @@ block contenido
           option(value="") General, sin socio
           each s in socios
             option(value=s.DNI selected=(String(s.DNI)===String(d.DNI_SOCIO)))= s.APE_NOM+' · '+s.DNI
+      .col-md-6
+        label.form-label(for="NOMBRE_PAGADOR") Nombre de quien paga (ingresos sin socio)
+        input#NOMBRE_PAGADOR.form-control(name="NOMBRE_PAGADOR" maxlength="150" value=d.NOMBRE_PAGADOR placeholder="Nombre y apellido")
       .col-12
         label.form-label(for="CONCEPTO") Concepto
         input#CONCEPTO.form-control(name="CONCEPTO" maxlength="250" value=d.CONCEPTO required)
